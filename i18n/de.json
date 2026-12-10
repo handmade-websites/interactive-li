@@ -31,9 +31,15 @@
     "items": {
       "generations": {
         "title": "Generations",
-        "hook": "Steuern Sie ein über Jahrzehnte angelegtes Programm zur Standortsuche für ein geologisches Tiefenlager, während Anspruchsgruppen, simuliert von einem großen Sprachmodell, auf jede Etappe reagieren. Punkte gibt es für erfüllte Erwartungen; ein einziges Veto beendet das Programm.",
+        "hook": "Steuern Sie ein jahrzehntelanges Programm zur Standortsuche für ein geologisches Tiefenlager für radioaktive Abfälle. Ein großes Sprachmodell simuliert acht Interessengruppen, die in jeder der vier Phasen auf Ihre Entscheidungen reagieren. Je besser Sie deren Erwartungen erfüllen, desto mehr Punkte erhalten Sie. Ein einziges Veto beendet das Programm sofort.",
         "pdf_label": "PDF, Englisch",
         "link_label": "Generations (PDF, Englisch)"
+      },
+      "bankable": {
+        "title": "Bankable",
+        "hook": "Gestalten Sie in vier Spielrunden die erste Auktion für Offshore-Windenergie eines Landes. Ein großes Sprachmodell simuliert acht Interessengruppen, die nach jeder Runde auf Ihre Entscheidungen reagieren. Eine Risikokarte zeigt, wer am Ende welche Risiken trägt. Je mehr Rückhalt Ihr Auktionsmodell findet, desto mehr Punkte erhalten Sie.",
+        "pdf_label": "PDF, Englisch",
+        "link_label": "Bankable (PDF, Englisch)"
       },
       "epidemic": {
         "title": "Epidemic Crisis Manager",

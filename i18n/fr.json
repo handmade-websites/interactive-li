@@ -31,9 +31,15 @@
     "items": {
       "generations": {
         "title": "Generations",
-        "hook": "Pilotez un programme de plusieurs décennies visant à implanter un dépôt géologique profond pour les déchets radioactifs, avec des parties prenantes simulées par un grand modèle de langage qui réagissent à chaque étape. Les attentes satisfaites rapportent des points ; un seul veto met fin au programme.",
+        "hook": "Pilotez, sur plusieurs décennies, un programme visant à sélectionner un site pour un dépôt de déchets radioactifs en couches géologiques profondes. Un grand modèle de langage simule huit groupes de parties prenantes qui réagissent à vos décisions à chacune des quatre étapes. Plus vous répondez à leurs attentes, plus vous marquez de points. Un seul veto met immédiatement fin au programme.",
         "pdf_label": "PDF, anglais",
         "link_label": "Generations (PDF, anglais)"
+      },
+      "bankable": {
+        "title": "Bankable",
+        "hook": "En quatre tours de jeu, concevez le premier appel d’offres d’un pays pour l’éolien en mer. Un grand modèle de langage simule huit groupes de parties prenantes qui réagissent à vos décisions après chaque tour. Une carte des risques montre qui assume finalement quels risques. Plus les modalités de votre appel d’offres recueillent de soutien, plus vous marquez de points.",
+        "pdf_label": "PDF, anglais",
+        "link_label": "Bankable (PDF, anglais)"
       },
       "epidemic": {
         "title": "Epidemic Crisis Manager",
