@@ -80,6 +80,7 @@
     <p style="max-width:42ch">Explore how demand, renewables and battery storage shape hourly electricity prices.</p>
     <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <p id="loading" role="status">Loading the landscape…</p>
+    <a id="small-screen-guide" href="./about.html" hidden>Read the illustrated guide</a>
     <button type="button" hidden onclick="location.reload()">Try again</button>
   </div>
 </dialog>
@@ -191,17 +192,35 @@
   window.addEventListener('pageshow', () => { selector.checked = withBattery; });
   document.getElementById('charge-track').hidden = !withBattery;
   const datasetFile = withBattery ? 'generic-case-with-battery.js' : 'generic-case-without-battery.js';
-  for (const src of [
-    '../../assets/vendor/jquery/3.6.0/jquery.min.js',
-    '../../assets/vendor/nouislider/15.2.0/nouislider.min.js',
-    '../../assets/vendor/phaser/4.3.0/phaser.min.js',
-    datasetFile, 'assets/art.js', 'merit-order.js', 'behaviour.js'
-  ]) {
-    const script = document.createElement('script');
-    script.async = false;
-    script.src = src;
-    document.body.appendChild(script);
+  // Wait for enough room for the tables, chart and timeline before downloading the viewer.
+  const room = matchMedia('(min-width: 768px) and (min-height: 600px)');
+  function startWhenReady() {
+    const message = document.getElementById('loading');
+    const guide = document.getElementById('small-screen-guide');
+    if (!room.matches) {
+      splash.classList.add('waiting');
+      guide.hidden = false;
+      message.textContent = 'The chart and tables need a little more room. Enlarge your browser window or open this page on a laptop or desktop.';
+      return;
+    }
+    room.removeEventListener('change', startWhenReady);
+    splash.classList.remove('waiting');
+    guide.hidden = true;
+    message.textContent = 'Loading the landscape…';
+    for (const src of [
+      '../../assets/vendor/jquery/3.6.0/jquery.min.js',
+      '../../assets/vendor/nouislider/15.2.0/nouislider.min.js',
+      '../../assets/vendor/phaser/4.3.0/phaser.min.js',
+      datasetFile, 'assets/art.js', 'merit-order.js', 'behaviour.js'
+    ]) {
+      const script = document.createElement('script');
+      script.async = false;
+      script.src = src;
+      document.body.appendChild(script);
+    }
   }
+  room.addEventListener('change', startWhenReady);
+  startWhenReady();
 </script>
 </body>
 </html>

@@ -147,7 +147,14 @@ button:hover { background: rgba(255, 255, 255, .16); }
 .steps i:nth-child(4) { height: 72%; background: #68717b; animation-delay: .45s; }
 .steps i:nth-child(5) { height: 100%; background: #b66e49; animation-delay: .6s; }
 @keyframes pulse { 0%, 60%, 100% { opacity: .45; } 30% { opacity: 1; } }
-#splash.failed .steps i { animation: none; }
+#splash.failed .steps i, #splash.waiting .steps i { animation: none; }
+#small-screen-guide { color: #8a2e24; text-underline-offset: .2em; }
+#splash.waiting { overflow: auto; }
+@media (max-height: 460px) {
+  #splash.waiting .headline { font-size: 1.85rem; margin-block: .25em; }
+  #splash.waiting p { margin-block: .6rem; }
+  #splash.waiting .steps { height: 24px; }
+}
 @media (prefers-reduced-motion: reduce) {
   #splash { transition: none; }
   .steps i { animation: none; }
