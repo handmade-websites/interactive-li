@@ -1,0 +1,15 @@
+.headline {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(2.4rem, 6.2vw, 4.1rem);
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+  margin: 0;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+@media (max-width: 40rem) {
+  .headline { max-width: none; }
+}

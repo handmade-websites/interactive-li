@@ -1,0 +1,22 @@
+/* The merit order graph, drawn straight onto the field: from the feet of the turbines down to the timeline */
+#merit { position: fixed; z-index: 2; left: 20%; width: 60%; top: 61vh; bottom: calc(var(--edge) * .8 + 21px + var(--panel-gap)); }
+#merit svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#merit text { fill: var(--paper); font: 500 12px Inter, "Segoe UI", "Helvetica Neue", sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 0 3px rgba(8, 14, 26, .7), 0 1px 5px rgba(8, 14, 26, .5); }
+#merit .number { font-weight: 400; opacity: .85; }
+#merit #price-label, #merit #demand-label { font-weight: 600; }
+#merit .zero { stroke: var(--paper); stroke-width: 1; opacity: .8; }
+#merit .used { opacity: .9; }
+#merit .idle { opacity: .85; }
+#merit .setter { fill: none; stroke: #f2c14e; stroke-width: 2; }
+#merit .line { stroke: var(--paper); stroke-width: 1.25; stroke-dasharray: 5 4; }
+#merit > svg > circle { fill: var(--paper); stroke: #0e152a; stroke-width: 1.5; }
+
+#plant { position: absolute; padding: 8px 12px; border-radius: 8px; background: #17233d; font-size: 13px; white-space: nowrap; pointer-events: none; }
+#plant b { display: block; font-weight: 600; }
+#plant td { padding: 0 14px 0 0; }
+#plant td + td { padding: 0; text-align: right; }
+
+
+@media (max-width: 720px) {
+  #merit { left: 10px; width: calc(100% - 20px); bottom: calc(var(--edge) * .8 + 85px + var(--panel-gap)); }
+}

@@ -1,3 +1,5 @@
+@import url("headline.css");
+
 /* ---------------------------------------------------------
    Interactive.li — one stylesheet for all three pages:
    index.html (EN/DE/FR), poster.html and 404.html (English).
@@ -226,18 +228,6 @@ hr { border: none; margin: 0; }
   display: flex;
   align-items: center;
   padding: clamp(3rem, 9vh, 6.5rem) 0 clamp(3rem, 8vh, 5.5rem);
-}
-
-.headline {
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: clamp(2.4rem, 6.2vw, 4.1rem);
-  line-height: 1.08;
-  letter-spacing: -0.018em;
-  color: var(--ink);
-  margin: 0;
-  max-width: 16ch;
-  text-wrap: balance;
 }
 
 /* A whole article title is far longer than the home page's six words, so it
@@ -524,7 +514,6 @@ hr { border: none; margin: 0; }
     font-size: 0.78rem;
   }
 
-  .headline { max-width: none; }
   .hook { max-width: none; }
 
   /* Narrow column: give the numerals only what they need. */

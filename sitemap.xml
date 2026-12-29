@@ -53,4 +53,10 @@
     <priority>0.6</priority>
   </url>
 
+  <url>
+    <loc>https://interactive.li/viz/the-merit-order-in-motion/</loc>
+  </url>
+  <url>
+    <loc>https://interactive.li/viz/the-merit-order-in-motion/about.html</loc>
+  </url>
 </urlset>
