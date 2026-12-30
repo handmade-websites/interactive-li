@@ -51,13 +51,15 @@
 
   /* ------------------------------------------------------------------ drawing */
 
-  /* The axes are the same all year. They end at the first round number that holds the highest value of the run */
+  /* The axes are the same all year. Only the price scale depends on the run */
   function axis(highest) {
     var power = Math.pow(10, Math.floor(Math.log10(highest)) - 1), step = [1, 2, 5, 10, 20, 50].map(function (s) { return s * power; }).filter(function (s) { return highest / s <= 8; })[0];
     return { step: step, end: Math.ceil(highest / step) * step };
   }
   var HIGHEST = Math.max.apply(null, PRICE.concat(PLANTS.map(function (p) { return p.cost; })));
-  var POWER = axis(Math.max.apply(null, DEMAND.map(function (d, h) { return Math.max(d, PLANTS.reduce(function (sum, p) { return sum + p.profile[h] * p.scale; }, 0)); })) / 1000);   // GW
+  // Peak demand plus maximum battery charging stays below 4.5 GW.
+  var POWER = { end: 4.5, step: 0.5 };
+  var limitMW = POWER.end * 1000;
   var COST = axis(HIGHEST);
   var LEFT = 40, RIGHT = 16, TOP = 12, BOTTOM = 62;
   var STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -110,7 +112,7 @@
     writePriceLabel(wide);
     add('line', { 'class': 'zero', x1: LEFT, x2: box.w - RIGHT, y1: Y(0), y2: Y(0) }, scale);
     for (v = 0; v <= COST.end; v += COST.step) add('text', { x: LEFT - 8, y: Y(v) + 4, 'text-anchor': 'end', 'class': 'number' }, scale).text(+v.toFixed(6));
-    for (v = 0; v <= POWER.end; v += POWER.step * (wide ? 1 : 2)) add('text', { x: X(v * 1000), y: box.h - 4, 'text-anchor': 'middle', 'class': 'number' }, scale).text(+v.toFixed(6));
+    for (v = 0; v <= POWER.end; v += POWER.step) add('text', { x: X(v * 1000), y: box.h - 4, 'text-anchor': 'middle', 'class': 'number' }, scale).text(+v.toFixed(6));
   }
 
   /* What is drawn: numbers only, so that they can glide from one hour to the next */
@@ -148,19 +150,28 @@
     });
   }
 
+  var continuation = add('path', { fill: 'none', stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' });
+  add('title', {}, continuation).text('Available supply exceeds 4.5 GW');
+
   function draw(p) {
+    var overflow = false;
     setter.attr('visibility', now.setter ? 'visible' : 'hidden');
     var bars = [], spans = [];
     GROUPS.forEach(function (g) {
       var o = marks[g.name], v = p[g.name];
-      if (!v) { o.all.attr('display', 'none'); return; }
-      var x = X(v[0]), width = X(v[0] + v[1]) - x, free = !(v[2] > 0), y = free ? Y(0) + 4 : Y(v[2]), height = free ? STRIP : Y(0) - y, used = Math.max(0, Math.min(width, X(v[0] + v[3]) - x));
+      if (v && v[0] + v[1] > limitMW) overflow = true;
+      if (!v || v[0] >= limitMW) { o.all.attr('display', 'none'); return; }
+      var x = X(v[0]), width = X(Math.min(limitMW, v[0] + v[1])) - x, free = !(v[2] > 0), y = free ? Y(0) + 4 : Y(v[2]), height = free ? STRIP : Y(0) - y, used = Math.max(0, Math.min(width, X(v[0] + v[3]) - x));
       o.all.removeAttr('display');
       if (!free) bars.push({ name: g.name, middle: x + width / 2, width: width });
       else if (width > 5) spans.push({ name: g.name, middle: x + width / 2 });
       o.used.attr({ x: x, y: y, width: used, height: height });
       o.idle.attr({ x: x + used, y: y, width: width - used, height: height });
       if (now.setter && g === now.setter.group) setter.attr({ x: x, y: y, width: width, height: height });
+    });
+    continuation.attr({
+      visibility: overflow ? 'visible' : 'hidden',
+      d: 'M' + X(limitMW) + ' ' + Y(0) + 'h12m-5 -5l5 5 -5 5'
     });
     var list = names(bars);
     list = list.concat(below(spans, list));
@@ -241,7 +252,7 @@
 
   function details() {
     var mw = pointer === null ? -1 : (pointer - LEFT) / (box.w - LEFT - RIGHT) * POWER.end * 1000, bar, tip = jQuery('#plant'), rows, left;
-    if (mw >= 0 && !playing()) bar = now.bars.filter(function (b) { return mw >= b.from && mw < b.from + b.available; })[0];
+    if (mw >= 0 && mw < limitMW && !playing()) bar = now.bars.filter(function (b) { return mw >= b.from && mw < b.from + b.available; })[0];
     tip.prop('hidden', !bar);
     if (!bar) return;
     function powerLabel(v) { return formatMW(v) + ' MW'; }
@@ -250,7 +261,7 @@
     if (bar.plants.length > 1) bar.plants.forEach(function (p) { rows.push([p.name, powerLabel(p.available)]); });
     var body = jQuery('<table>').appendTo(tip);
     rows.forEach(function (r) { jQuery('<tr>').append(jQuery('<td>').text(r[0]), jQuery('<td>').text(r[1])).appendTo(body); });
-    left = (X(bar.from) + X(bar.from + bar.available) - tip.outerWidth()) / 2;
+    left = (X(bar.from) + X(Math.min(limitMW, bar.from + bar.available)) - tip.outerWidth()) / 2;
     tip.css({ left: Math.max(0, Math.min(box.w - tip.outerWidth(), left)), bottom: box.h - Y(bar.cost) + 12 });
   }
   svg.on('pointermove pointerdown', function (e) { pointer = e.clientX - this.getBoundingClientRect().left; details(); });
