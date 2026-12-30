@@ -47,7 +47,8 @@
       },
       "beyond_coal": {
         "title": "Beyond Coal",
-        "hook": "Gestalten Sie den künftigen Strommix eines kohleabhängigen Landes und legen Sie ihn einem Energiesystem-Optimierer vor: Er liefert Kosten, Emissionen und Versorgungssicherheit zurück — und zeigt, wie schwer alle drei zugleich zu erreichen sind."
+        "hook": "Gestalten Sie den künftigen Strommix eines kohleabhängigen Landes und legen Sie ihn einem Energiesystem-Optimierer vor: Er liefert Kosten, Emissionen und Versorgungssicherheit zurück — und zeigt, wie schwer alle drei zugleich zu erreichen sind.",
+        "related": "Wie der Strommix die stündlichen Strompreise beeinflusst, zeigt"
       }
     }
   },

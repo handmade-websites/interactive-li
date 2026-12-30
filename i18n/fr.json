@@ -47,7 +47,8 @@
       },
       "beyond_coal": {
         "title": "Beyond Coal",
-        "hook": "Concevez le futur mix électrique d'un pays dépendant du charbon, puis soumettez-le à un optimiseur de système énergétique : il renvoie coût, émissions et fiabilité — et révèle combien il est difficile d'obtenir les trois à la fois."
+        "hook": "Concevez le futur mix électrique d'un pays dépendant du charbon, puis soumettez-le à un optimiseur de système énergétique : il renvoie coût, émissions et fiabilité — et révèle combien il est difficile d'obtenir les trois à la fois.",
+        "related": "Découvrez comment le mix électrique influence les prix heure par heure dans"
       }
     }
   },
