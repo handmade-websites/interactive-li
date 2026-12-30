@@ -1,5 +1,5 @@
 /* The merit order: how demand and the costs of the plants lead to the price, hour by hour.
-   Width of a bar: available capacity. Height: variable cost. Colour: technology, solid for dispatched output and hatched for unused capacity. All from one run of IES Optimiser.
+   Width of a bar: available capacity. Height: variable cost. Colour: technology, solid for power used and hatched for unused capacity. All from one run of IES Optimiser.
    index.js announces each new hour with the event 'hour'; load this file before it. */
 (function () {
   'use strict';
@@ -21,8 +21,9 @@
   /* As the optimiser does: a profile gives the shape, the capacity factor its mean, and the capacity the MW */
   var PLANTS = RUN.result.generator.map(function (g) {
     var p = RUN.profiles[g.profile], sum = p.reduce(function (a, b) { return a + b; }, 0);
+    var scale = g.capacity_factor * g.c_prod * p.length / sum;
     return {
-      name: g.iden, cost: g.var_cost_prod, emissions: g.var_emis_prod, output: g.e_prod, profile: p, scale: g.capacity_factor * g.c_prod * p.length / sum,
+      name: g.iden, cost: g.var_cost_prod, emissions: g.var_emis_prod, output: g.e_prod, available: p.map(function (v) { return v * scale; }),
       group: technology(g.iden)
     };
   });
@@ -31,22 +32,34 @@
   function meritOrder(h) {
     var bars = [], x = 0;
     PLANTS.forEach(function (p) {
-      var available = p.profile[h] * p.scale, bar;
+      var available = p.available[h], bar;
       if (available <= 0) return;                      // the blocks of other months, for example
       bar = bars.filter(function (b) { return b.group === p.group && b.cost === p.cost && b.emissions === p.emissions; })[0];
       if (!bar) bars.push(bar = { group: p.group, cost: p.cost, emissions: p.emissions, available: 0, used: 0, plants: [] });
       bar.available += available;
       bar.used += p.output[h];
-      bar.plants.push({ name: p.name, available: available, used: p.output[h] });
+      bar.plants.push({ name: p.name, available: available });
     });
     bars.sort(function (a, b) { return a.cost - b.cost || GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group); });
-    bars.forEach(function (b) { b.from = x; x += b.available; });
+    var net = battery ? battery.e_char[h] - battery.e_disc[h] : 0;
+    var effective = DEMAND[h] + net, renewables = [], excess = false;
+    // The two zero-cost sources tie. CONFIG orders solar first for display only.
+    bars.forEach(function (b) {
+      b.from = x;
+      x += b.available;
+      if (b.cost === 0) {
+        renewables.push(b);
+        b.used = Math.max(0, Math.min(b.available, effective - b.from));
+        if (b.available - b.used > 1e-6) excess = true;
+      }
+    });
     // Storage can move the marginal price away from the demand crossing.
-    var marginal = bars.filter(function (b) {
+    var setters = excess && Math.abs(PRICE[h]) < 1e-6 ? renewables : bars.filter(function (b) {
       return b.used > 1e-6 && b.used < b.available - 1e-6 && Math.abs(b.cost - PRICE[h]) < 1e-6;
     });
-    var net = battery ? battery.e_char[h] - battery.e_disc[h] : 0;
-    return { bars: bars, demand: DEMAND[h], effective: DEMAND[h] + net, price: PRICE[h], setter: marginal.length === 1 ? marginal[0] : null };
+    var label = setters.map(function (b) { return b.group.name; }).join(' / ');
+    return { bars: bars, demand: DEMAND[h], effective: effective, price: PRICE[h],
+      setters: setters, setter: setters.length === 1 ? setters[0] : null, setterLabel: label };
   }
 
   /* ------------------------------------------------------------------ drawing */
@@ -214,9 +227,9 @@
     var label = document.createElement('span'), value = document.createElement('strong');
     label.textContent = name;
     var unit = document.createElement('small');
-    unit.textContent = 'MW';
+    unit.textContent = 'MW used';
     item.append(label, value, unit);
-    return { output: plant.output, value: value };
+    return { group: plant.group, value: value };
   });
   var powerFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
   function formatMW(mw) {
@@ -234,16 +247,19 @@
   }
 
   function show(h) {
-    generation.forEach(function (g) { g.value.textContent = formatMW(g.output[h]); });
+    now = meritOrder(h);
+    generation.forEach(function (g) {
+      var bar = now.bars.find(function (b) { return b.group === g.group; });
+      g.value.textContent = formatMW(bar ? bar.used : 0);
+    });
     if (battery) showBattery(h);
     var time = performance.now();
     gap = Math.max(0.02, Math.min(1, (time - last) / 1000));
     last = time;
     shownHour = h;
-    now = meritOrder(h);
     target = picture(now);
-    jQuery('#technology').text(now.setter ? now.setter.group.name : '–');
-    if (!playing()) svg.attr('aria-label', 'Merit order. Demand ' + formatMW(now.demand) + ' megawatts, effective demand ' + formatMW(now.effective) + ' megawatts, marginal price ' + now.price.toFixed(0) + ' ' + CONFIG.currency + ' per megawatt-hour' + (now.setter ? ', set by ' + now.setter.group.name : ''));
+    jQuery('#technology').toggleClass('shared', now.setters.length > 1).text(now.setterLabel || '–');
+    if (!playing()) svg.attr('aria-label', 'Merit order. Demand ' + formatMW(now.demand) + ' megawatts, effective demand ' + formatMW(now.effective) + ' megawatts, marginal price ' + now.price.toFixed(0) + ' ' + CONFIG.currency + ' per megawatt-hour' + (now.setterLabel ? ', set by ' + now.setterLabel : ''));
     details();
     if (!frame) { before = time; frame = requestAnimationFrame(move); }
   }
@@ -256,8 +272,8 @@
     tip.prop('hidden', !bar);
     if (!bar) return;
     function powerLabel(v) { return formatMW(v) + ' MW'; }
-    rows = [['Variable cost', bar.cost.toFixed(0) + ' ' + UNIT], ['Available', powerLabel(bar.available)], ['Generated', powerLabel(bar.used)], ['Unused', powerLabel(bar.available - bar.used)], ['Emissions', bar.emissions.toFixed(0) + ' kg CO₂/MWh']];
-    tip.empty().append(jQuery('<b>').text(bar.group.name + (bar === now.setter ? ': sets the price' : '')));
+    rows = [['Variable cost', bar.cost.toFixed(0) + ' ' + UNIT], ['Available', powerLabel(bar.available)], ['Used', powerLabel(bar.used)], ['Unused', powerLabel(bar.available - bar.used)], ['Emissions', bar.emissions.toFixed(0) + ' kg CO₂/MWh']];
+    tip.empty().append(jQuery('<b>').text(bar.group.name + (now.setters.includes(bar) ? ' · Price setter ' + now.setterLabel : '')));
     if (bar.plants.length > 1) bar.plants.forEach(function (p) { rows.push([p.name, powerLabel(p.available)]); });
     var body = jQuery('<table>').appendTo(tip);
     rows.forEach(function (r) { jQuery('<tr>').append(jQuery('<td>').text(r[0]), jQuery('<td>').text(r[1])).appendTo(body); });
@@ -273,5 +289,8 @@
   jQuery(document).on('hour', function (e, h) { show(h); });
   jQuery(window).on('resize', function () { if (now) { drawScale(); show(shownHour); draw(current); } });
   drawScale();
-  window.MERIT = { at: meritOrder, names: names, below: below, draw: function (h) { now = meritOrder(h); draw(picture(now)); } };                   // for checks in the console
+  function availability(name) {
+    return PLANTS.find(function (p) { return p.name === name; }).available;
+  }
+  window.MERIT = { availability: availability, at: meritOrder, names: names, below: below, draw: function (h) { now = meritOrder(h); draw(picture(now)); } };                   // for checks in the console
 }());

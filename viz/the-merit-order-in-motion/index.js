@@ -1,5 +1,5 @@
 /* A year of sun, wind and light in one country. Its name, the year and the place come from the selected dataset.
-   Shows one run of IES Optimiser: solar output sets the clouds, wind output the turbines, demand the trains.
+   Shows one run of IES Optimiser: available solar power sets the clouds, available wind power the turbines, demand the trains.
    Astronomy moves the sun. One clock drives everything. */
 (function () {
   'use strict';
@@ -8,8 +8,7 @@
 
   /* Inputs and outputs of one run of IES Optimiser, from the archived dispatch: 8760 hourly values each, in MW */
   if (!window.CONFIG || !window.RUN) { loadingError('The simulation data is unavailable. Please open the complete offline copy.'); return; }
-  function output(name) { return RUN.result.generator.filter(function (g) { return g.iden === name; })[0].e_prod; }
-  var DEMAND = RUN.profiles[RUN.result.demand.e.profile], WIND = output(CONFIG.turbines), PV = output(CONFIG.clouds);
+  var DEMAND = RUN.profiles[RUN.result.demand.e.profile], WIND = window.MERIT.availability(CONFIG.turbines), PV = window.MERIT.availability(CONFIG.clouds);
   var PRICE = RUN.result.demand.e.shadow_prices.demand_match;          // marginal cost of the system per MWh, in CONFIG.currency
 
   /* ------------------------------------------------------------------ clock */
@@ -19,6 +18,8 @@
   var clock = { t: 0, playing: false, speed: 0.25 };      // t: hours since 1 January, 00:00 UTC
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+  // Keep the 365-day model calendar intact even when the display year has a leap day.
+  var displayYear = new Date().getFullYear();
   function dayOfYear(date) { return Math.floor((date - Date.UTC(CONFIG.year, 0, 1)) / 864e5); }     // 0 to 364
 
   function hourIndex() { return Math.min(HOURS - 1, Math.floor(clock.t)); }
@@ -425,7 +426,7 @@
 
   /* ------------------------------------------------------------------ turbines and village */
 
-  var TURNS_PER_SECOND = 2;                            // at the highest wind output of the year; does not depend on the playback speed
+  var TURNS_PER_SECOND = 2;                            // at the highest available wind power of the year; does not depend on the playback speed
   var PEAK_WIND = Math.max.apply(null, WIND);
   var TURBINES = [[0.082, 0.195], [0.257, 0.215], [0.425, 0.18]], ROTOR = 0.4;   // distance from the left edge and height, in units; blade length as a share of the height
   var BLINK = 2.4;                                     // seconds from one flash of the turbines to the next
@@ -557,7 +558,7 @@
 
     /* a little brighter than the land at night, or the blades would be lost against the sky */
     var white = hex(light.map(function (v) { return Math.min(255, v * (1 + 0.2 * step(2, -8, el))); }));
-    // Match the dispatched MW shown for this hour, including after a timeline jump.
+    // Follow available wind power for this hour, including after a timeline jump.
     var turns = PEAK_WIND > 0 ? Math.max(0, wind) / PEAK_WIND * TURNS_PER_SECOND : 0;
     var beat = S.breath % BLINK / BLINK, red = step(0, 0.12, beat) * step(0.5, 0.36, beat);       // warning lights: all together, in real time at any speed
     S.turbines.forEach(function (t) {
@@ -726,12 +727,12 @@
     jQuery('#months button').removeClass('now').eq(d.getUTCMonth()).addClass('now');
     jQuery('#date').text(d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()].slice(0, 3).toUpperCase());
     jQuery('#time').text(('0' + d.getUTCHours()).slice(-2) + ':00');
-    jQuery('#year').text(d.getUTCFullYear());
+    jQuery('#year').text(displayYear);
     jQuery('#price-year').text(AVERAGE.year[h].toFixed(0));
     jQuery('#price-month').text(AVERAGE.month[h].toFixed(0));
     jQuery('#price-hour').text(PRICE[h].toFixed(0));
-    jQuery('#now').attr('aria-label', d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + ', ' + d.getUTCHours() + ':00. Marginal price in ' + CONFIG.currency + ' per megawatt-hour: ' +
-      PRICE[h].toFixed(0) + ' this hour, ' + AVERAGE.month[h].toFixed(0) + ' on average this month so far, ' + AVERAGE.year[h].toFixed(0) + ' this year so far. Technology that sets the price: ' + jQuery('#technology').text().replace('–', 'unknown'));
+    jQuery('#now').attr('aria-label', d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + displayYear + ', ' + d.getUTCHours() + ':00. Marginal price in ' + CONFIG.currency + ' per megawatt-hour: ' +
+      PRICE[h].toFixed(0) + ' this hour, ' + AVERAGE.month[h].toFixed(0) + ' on average this month so far, ' + AVERAGE.year[h].toFixed(0) + ' this year so far. Technology that sets the price: ' + jQuery('#technology').text().replace('–', 'no single technology identified'));
   }
 
   function setupDisplay() {

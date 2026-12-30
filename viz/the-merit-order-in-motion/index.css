@@ -73,6 +73,7 @@ body::before {
 #now td > span { display: block; }
 .price-unit, #generation small { margin-top: 4px; }
 #technology { vertical-align: top; }
+#now #technology.shared { font-size: min(1.06em, 1.42vw); white-space: nowrap; }
 #info {
   position: absolute; top: calc(100% + var(--panel-gap)); left: 50%; transform: translateX(-50%);
   padding: 0 6px; color: #fff; font-size: clamp(13px, 1vw, 16px);
