@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Electricity Price Simulator | The Merit Order in Motion</title>
+<title>The Merit Order in Motion</title>
 <meta name="description" content="Explore 8,760 hours of electricity demand, wind and solar generation. Switch battery storage on or off to see how the merit order shapes hourly prices.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="author" content="Interactive.li">
@@ -109,58 +109,55 @@
 </script>
 <div id="scene" role="img"></div>
 
-<section id="now">
-  <table aria-describedby="legend">
-    <thead><tr>
-      <th scope="col" id="year"></th><th scope="col" id="date"></th>
-      <th scope="col" id="time"></th><th scope="col">Technology</th>
-    </tr></thead>
-    <tbody><tr>
-      <td><span id="price-year"></span><small class="price-unit"></small></td><td><span id="price-month"></span><small class="price-unit"></small></td>
-      <td><span id="price-hour"></span><small class="price-unit"></small></td><td id="technology">–</td>
-    </tr></tbody>
-  </table>
-  <div id="legend">
-    <span>Year-to-date</span><span>Month-to-date</span><span>Hourly price</span><span>Price setter</span>
-  </div>
-  <div id="dispatch">
-    <div id="generation" role="group" aria-label="Hourly generation">
-      <div data-source="Solar">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="7" fill="currentColor"/><path d="M16 2v4m0 20v4M2 16h4m20 0h4M6 6l3 3m14 14 3 3M6 26l3-3M23 9l3-3"/></svg>
-      </div>
-      <div data-source="Wind">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 14V2q-4 5 0 12l-12 6q7 1 12-6l11 7q-2-6-11-7Z" fill="currentColor"/><path d="M16 17v13m-4 0h8"/><circle cx="16" cy="14" r="2"/></svg>
-      </div>
-      <div data-source="Nuclear">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="15" ry="5.5"/><ellipse cx="16" cy="16" rx="15" ry="5.5" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="15" ry="5.5" transform="rotate(-60 16 16)"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
-      </div>
-      <div data-source="Coal">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 14 5 10h16l5-10Z" fill="currentColor"/><path d="m5 12 4-5 4 1 4-5 6 3 4 6Z" fill="currentColor"/><circle cx="10" cy="28" r="2"/><circle cx="22" cy="28" r="2"/></svg>
-      </div>
-      <div data-source="CCGT">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M14 30C2 27 5 16 10 11q0 5 3 5c4-5 4-9 2-14 7 4 13 12 10 21q-2 5-7 7c4-5 1-9-1-12 0 4-7 6-3 12Z"/></svg>
-      </div>
-      <div data-source="OCGT">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2C13 9 6 14 6 20a10 10 0 0 0 20 0C26 14 19 9 16 2Z"/><path stroke="#24364c" d="M10 20q0 5 5 6"/></svg>
-      </div>
+<header id="indicators">
+  <div id="generation" role="group" aria-label="Hourly generation">
+    <div data-source="Solar">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="7" fill="currentColor"/><path d="M16 2v4m0 20v4M2 16h4m20 0h4M6 6l3 3m14 14 3 3M6 26l3-3M23 9l3-3"/></svg>
     </div>
-    <div id="battery">
-      <div class="switch">
-        <label><input type="checkbox" id="use-battery" role="switch" switch autocomplete="off"> Battery</label>
-        <strong id="soc"></strong>
-      </div>
-      <div id="charge-track" role="meter" aria-label="Battery state of charge at end of hour" aria-valuemin="0" aria-valuemax="100"><div></div></div>
-      <span id="flow"></span>
+    <div data-source="Wind">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 14V2q-4 5 0 12l-12 6q7 1 12-6l11 7q-2-6-11-7Z" fill="currentColor"/><path d="M16 17v13m-4 0h8"/><circle cx="16" cy="14" r="2"/></svg>
+    </div>
+    <div data-source="Nuclear">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="15" ry="5.5"/><ellipse cx="16" cy="16" rx="15" ry="5.5" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="15" ry="5.5" transform="rotate(-60 16 16)"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
+    </div>
+    <div data-source="Coal">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 14 5 10h16l5-10Z" fill="currentColor"/><path d="m5 12 4-5 4 1 4-5 6 3 4 6Z" fill="currentColor"/><circle cx="10" cy="28" r="2"/><circle cx="22" cy="28" r="2"/></svg>
+    </div>
+    <div data-source="CCGT">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M14 30C2 27 5 16 10 11q0 5 3 5c4-5 4-9 2-14 7 4 13 12 10 21q-2 5-7 7c4-5 1-9-1-12 0 4-7 6-3 12Z"/></svg>
+    </div>
+    <div data-source="OCGT">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M14 30C2 27 5 16 10 11q0 5 3 5c4-5 4-9 2-14 7 4 13 12 10 21q-2 5-7 7c4-5 1-9-1-12 0 4-7 6-3 12Z"/></svg>
     </div>
   </div>
-</section>
+  <section id="now">
+    <table aria-describedby="legend">
+      <thead><tr>
+        <th scope="col" id="year"></th><th scope="col" id="date"></th>
+        <th scope="col" id="time"></th><th scope="col">Technology</th>
+      </tr></thead>
+      <tbody><tr>
+        <td><span id="price-year"></span><small class="price-unit"></small></td><td><span id="price-month"></span><small class="price-unit"></small></td>
+        <td><span id="price-hour"></span><small class="price-unit"></small></td><td id="technology">–</td>
+      </tr></tbody>
+    </table>
+    <div id="legend">
+      <span>Year-to-date</span><span>Month-to-date</span><span>Hourly price</span><span>Price setter</span>
+    </div>
+  </section>
+</header>
+<div id="battery">
+  <div class="switch">
+    <label><input type="checkbox" id="use-battery" role="switch" switch autocomplete="off"> Battery</label>
+    <strong id="soc"></strong>
+  </div>
+  <div id="charge-track" role="meter" aria-label="Battery state of charge at end of hour" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+  <span id="flow"></span>
+  <a id="info" href="./about.html">About <em>The Merit Order in Motion</em></a>
+</div>
 
 <!-- Merit order: how the price is formed. Drawn by merit-order.js -->
 <div id="merit"><svg role="img" aria-label="Merit order"></svg><div id="plant" hidden></div></div>
-
-<a href="./about.html" id="info" aria-label="How the electricity merit order works" title="How the electricity merit order works">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none"/><path d="M12 11v5M12 7.5v.2"/></svg>
-</a>
 
 <footer>
   <div class="controls">

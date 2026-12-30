@@ -1,9 +1,9 @@
-/* IES Optimiser, 2021 UTC, fixed 2,000 MW CCGT, without storage.
+/* IES Optimiser, 2027 UTC display calendar, fixed 2,000 MW CCGT, without storage.
    Demand scaled to the supplied annual total. Unprofiled generators have flat availability.
    Inputs derived from ENTSO-E Cyprus load and Renewables.ninja solar and wind profiles. */
 var CONFIG = {
   "country": "a hypothetical power system",
-  "year": 2021,
+  "year": 2026,
   "latitude": 34.88,
   "longitude": 33.63,
   "currency": "USD",
