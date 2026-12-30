@@ -696,13 +696,21 @@
     if (moveSlider && !dragging) slider.set(h + 1, false);
   }
 
-  /* Average price from the start of the year, and of the month, up to and including each hour. Every hour counts the same */
+  /* Both runs serve all consumer demand. Weight by that demand, excluding battery charging. */
   var AVERAGE = (function () {
-    var year = [], month = [], sum = 0, part = 0, n = 0, m = -1;
-    PRICE.forEach(function (p, h) {
-      if (modelTime(h).getUTCMonth() !== m) { m = modelTime(h).getUTCMonth(); part = n = 0; }
-      year.push((sum += p) / (h + 1));
-      month.push((part += p) / ++n);
+    var year = [], month = [], yearCost = 0, yearMWh = 0, monthCost = 0, monthMWh = 0;
+    PRICE.forEach(function (price, h) {
+      var date = modelTime(h);
+      if (date.getUTCDate() === 1 && date.getUTCHours() === 0) {
+        monthCost = monthMWh = 0;
+      }
+      var energy = DEMAND[h], cost = price * energy;
+      yearCost += cost;
+      monthCost += cost;
+      yearMWh += energy;
+      monthMWh += energy;
+      year.push(yearCost / yearMWh);
+      month.push(monthCost / monthMWh);
     });
     return { year: year, month: month };
   }());
