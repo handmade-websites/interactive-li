@@ -1,6 +1,6 @@
 /* The merit order: how demand and the costs of the plants lead to the price, hour by hour.
    Width of a bar: available capacity. Height: variable cost. Colour: technology, solid for dispatched output and hatched for unused capacity. All from one run of IES Optimiser.
-   behaviour.js announces each new hour with the event 'hour'; load this file before it. */
+   index.js announces each new hour with the event 'hour'; load this file before it. */
 (function () {
   'use strict';
 
